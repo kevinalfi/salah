@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIPAKAR-BNPB | Sistem Prioritas Penanganan Karhutla</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-orange-600 flex items-center justify-center font-extrabold text-white tracking-tight shadow-sm">
+          BNPB
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight">SIPAKAR-BNPB</h1>
+            <span class="badge-live">
+              <span class="pulse-dot"></span> LIVE SYNC
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Pusdalops Penanggulangan Bencana • Analisis Prioritas Karhutla Nasional</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="bg-slate-800/90 border border-slate-700 rounded-lg px-3 py-1.5 flex items-center gap-3">
+          <div class="text-right">
+            <div id="jam-live" class="font-mono text-sm font-bold text-emerald-400 tracking-wider">--:--:--</div>
+            <div id="tanggal-live" class="text-[11px] text-slate-400">Memuat waktu...</div>
+          </div>
+          <div class="flex rounded bg-slate-900 p-0.5 border border-slate-700 text-[11px] font-semibold" id="grup-zona">
+            <button type="button" data-zona="Asia/Jakarta" class="btn-zona aktif px-2 py-1 rounded">WIB</button>
+            <button type="button" data-zona="Asia/Makassar" class="btn-zona px-2 py-1 rounded">WITA</button>
+            <button type="button" data-zona="Asia/Jayapura" class="btn-zona px-2 py-1 rounded">WIT</button>
+          </div>
+        </div>
+
+        <button id="btn-buka-bobot" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold transition">
+          Bobot Kriteria
+        </button>
+        <button id="btn-ekspor" type="button" class="px-3 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-xs font-semibold text-white transition">
+          Unduh CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-slate-800/70 border-t border-slate-800">
+      <div class="max-w-[1440px] mx-auto px-4 py-2 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-400 font-medium mr-1">Filter:</span>
+        <select id="filter-prioritas" class="bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-orange-500">
+          <option value="SEMUA">Semua Tingkat Keparahan</option>
+          <option value="P1">Kritis P1 (Skor ≥ 80)</option>
+          <option value="P2">Tinggi P2 (Skor 60–79)</option>
+          <option value="P3">Sedang P3 (Skor &lt; 60)</option>
+        </select>
+
+        <select id="filter-wilayah" class="bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-orange-500">
+          <option value="SEMUA">Seluruh Indonesia</option>
+          <option value="Kalimantan">Pulau Kalimantan</option>
+          <option value="Sumatera">Pulau Sumatera</option>
+          <option value="Jawa-Nusra">Jawa, Bali &amp; Nusra</option>
+          <option value="Sulawesi-Maluku">Sulawesi &amp; Maluku</option>
+          <option value="Papua">Papua</option>
+        </select>
+
+        <select id="filter-lahan" class="bg-slate-900 border border-slate-700 rounded-md px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-orange-500">
+          <option value="SEMUA">Semua Jenis Lahan</option>
+          <option value="Gambut">Lahan Gambut</option>
+          <option value="Mineral">Tanah Mineral</option>
+        </select>
+
+        <input id="input-cari" type="text" placeholder="Cari kecamatan, kabupaten, provinsi..." class="ml-auto bg-slate-900 border border-slate-700 rounded-md px-3 py-1.5 text-slate-200 placeholder-slate-500 w-full sm:w-64 focus:outline-none focus:border-orange-500" />
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-4 py-4 space-y-4">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="panel-card p-3.5">
+        <div class="text-xs font-medium text-slate-500">Titik Panas Terpantau</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpi-total" class="text-2xl font-extrabold font-mono text-slate-900">0</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Nasional</span>
+        </div>
+      </div>
+
+      <div class="panel-card p-3.5 border-l-4 border-l-red-600">
+        <div class="text-xs font-medium text-slate-500">Prioritas Kritis (P1)</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpi-kritis" class="text-2xl font-extrabold font-mono text-red-600">0</span>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-red-50 text-red-700">Tindakan Segera</span>
+        </div>
+      </div>
+
+      <div class="panel-card p-3.5 border-l-4 border-l-amber-500">
+        <div class="text-xs font-medium text-slate-500">Estimasi Area &amp; Gambut</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpi-luas" class="text-2xl font-extrabold font-mono text-slate-900">0 Ha</span>
+          <span id="kpi-gambut" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800">0% Gambut</span>
+        </div>
+      </div>
+
+      <div class="panel-card p-3.5 border-l-4 border-l-blue-600">
+        <div class="text-xs font-medium text-slate-500">Armada &amp; Satgas Darat</div>
+        <div class="mt-1 flex items-baseline justify-between">
+          <span id="kpi-armada" class="text-2xl font-extrabold font-mono text-blue-700">14 Unit</span>
+          <span id="kpi-disposisi" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700">0 Terdisposisi</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-3 panel-card overflow-hidden">
+        <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Antrean Prioritas</h2>
+          <span id="jumlah-antrean" class="text-[11px] font-mono font-semibold text-slate-500">0 lokasi</span>
+        </div>
+        <div id="daftar-antrean" class="divide-y divide-slate-100 max-h-[640px] overflow-y-auto custom-scroll"></div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-4">
+        <div class="panel-card overflow-hidden">
+          <div class="px-3.5 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Peta Sebaran Karhutla Indonesia</h2>
+            <div class="flex items-center gap-1" id="kontrol-fokus-peta">
+              <button type="button" data-fokus="SEMUA" class="btn-fokus aktif">Nasional</button>
+              <button type="button" data-fokus="Kalimantan" class="btn-fokus">Kalimantan</button>
+              <button type="button" data-fokus="Sumatera" class="btn-fokus">Sumatera</button>
+              <button type="button" data-fokus="Jawa-Nusra" class="btn-fokus">Jawa-Nusra</button>
+              <button type="button" data-fokus="Sulawesi-Maluku" class="btn-fokus">Sulawesi</button>
+              <button type="button" data-fokus="Papua" class="btn-fokus">Papua</button>
+            </div>
+          </div>
+
+          <div class="relative bg-slate-950 h-[390px] overflow-hidden select-none">
+            <svg id="peta-indonesia" viewBox="0 0 920 420" class="w-full h-full">
+              <defs>
+                <pattern id="grid-peta" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.7" />
+                </pattern>
+              </defs>
+              <rect width="920" height="420" fill="url(#grid-peta)" />
+
+              <g id="viewport-peta">
+                <g id="layer-pulau" fill="#1e293b" stroke="#475569" stroke-width="1.3">
+                  <path d="M 65,95 L 95,88 L 135,125 L 185,175 L 225,215 L 245,255 L 228,272 L 195,248 L 155,205 L 105,155 L 62,115 Z" />
+                  <path d="M 335,115 L 385,92 L 435,98 L 465,128 L 458,175 L 432,208 L 382,215 L 342,198 L 325,165 Z" />
+                  <path d="M 255,288 L 315,292 L 385,302 L 435,308 L 432,322 L 365,318 L 295,308 L 252,300 Z" />
+                  <path d="M 448,312 L 485,315 L 535,320 L 595,324 L 625,318 L 622,332 L 565,336 L 495,328 L 446,322 Z" />
+                  <path d="M 498,145 L 545,138 L 575,142 L 568,156 L 535,158 L 548,185 L 568,205 L 552,222 L 532,198 L 518,225 L 498,220 L 505,182 L 492,162 Z" />
+                  <path d="M 615,145 L 635,142 L 638,172 L 618,175 Z M 605,198 L 642,195 L 645,212 L 608,215 Z" />
+                  <path d="M 715,175 L 755,168 L 785,188 L 845,195 L 875,205 L 875,305 L 832,295 L 795,255 L 755,235 L 732,205 L 708,195 Z" />
+                </g>
+
+                <g id="layer-gambut" fill="#d97706" fill-opacity="0.22" stroke="#f59e0b" stroke-width="0.8" stroke-dasharray="3 2">
+                  <ellipse cx="195" cy="215" rx="28" ry="38" transform="rotate(-32 195 215)" />
+                  <ellipse cx="385" cy="182" rx="45" ry="26" />
+                  <ellipse cx="815" cy="265" rx="34" ry="22" />
+                </g>
+
+                <g id="layer-titik"></g>
+              </g>
+            </svg>
+
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 text-[11px]">
+              <label class="bg-slate-900/90 text-slate-200 border border-slate-700 px-2 py-1 rounded flex items-center gap-1.5 cursor-pointer">
+                <input id="toggle-gambut" type="checkbox" checked class="accent-amber-500" />
+                <span>Zona Gambut</span>
+              </label>
+              <label class="bg-slate-900/90 text-slate-200 border border-slate-700 px-2 py-1 rounded flex items-center gap-1.5 cursor-pointer">
+                <input id="toggle-radius" type="checkbox" checked class="accent-blue-500" />
+                <span>Radius Permukiman 5km</span>
+              </label>
+            </div>
+
+            <div class="absolute bottom-3 left-3 bg-slate-900/90 border border-slate-700 rounded px-2.5 py-1.5 text-[11px] text-slate-300 flex items-center gap-3">
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></i> Kritis P1</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></i> Tinggi P2</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-yellow-400 inline-block"></i> Sedang P3</span>
+            </div>
+
+            <div class="absolute bottom-3 right-3 flex flex-col gap-1">
+              <button id="zoom-in" type="button" class="w-7 h-7 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-white font-bold text-sm">+</button>
+              <button id="zoom-out" type="button" class="w-7 h-7 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-white font-bold text-sm">−</button>
+              <button id="zoom-reset" type="button" class="w-7 h-7 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-semibold">1:1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Tren Eskalasi Titik Panas (7 Hari Terakhir)</h3>
+            <span class="text-[11px] font-mono text-slate-500">Nasional</span>
+          </div>
+          <div id="grafik-tren" class="grid grid-cols-7 gap-2 items-end h-28 pt-3 px-1"></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 panel-card overflow-hidden">
+        <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Analisis Keparahan &amp; Disposisi</h2>
+          <span id="detail-kode" class="text-[11px] font-mono font-semibold text-slate-500">-</span>
+        </div>
+
+        <div id="panel-detail" class="p-4 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="detail-kategori" class="text-[11px] font-bold px-2 py-0.5 rounded bg-red-100 text-red-700">KRITIS P1</span>
+                <span id="detail-status" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Belum Ditangani</span>
+              </div>
+              <h3 id="detail-kecamatan" class="text-lg font-extrabold text-slate-900 mt-1">-</h3>
+              <p id="detail-wilayah" class="text-xs text-slate-500">-</p>
+              <p id="detail-koordinat" class="text-[11px] font-mono text-slate-400 mt-0.5">-</p>
+            </div>
+
+            <div class="text-center bg-slate-900 text-white rounded-xl px-3.5 py-2.5 min-w-[84px]">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Skor</div>
+              <div id="detail-skor" class="text-2xl font-extrabold font-mono text-orange-400">0</div>
+              <div class="text-[10px] text-slate-400">/ 100</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
+              <div class="text-slate-500 text-[11px]">Estimasi Luas</div>
+              <div id="detail-luas" class="font-mono font-bold text-slate-900 mt-0.5">-</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
+              <div class="text-slate-500 text-[11px]">Jenis &amp; Kedalaman Lahan</div>
+              <div id="detail-lahan" class="font-mono font-bold text-slate-900 mt-0.5">-</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
+              <div class="text-slate-500 text-[11px]">Jarak ke Permukiman</div>
+              <div id="detail-jarak" class="font-mono font-bold text-slate-900 mt-0.5">-</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2.5">
+              <div class="text-slate-500 text-[11px]">Kecepatan Angin</div>
+              <div id="detail-angin" class="font-mono font-bold text-slate-900 mt-0.5">-</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-bold text-slate-700">Rincian Parameter Penilaian</h4>
+              <span class="text-[11px] text-slate-400">Kontribusi Poin</span>
+            </div>
+            <div id="rincian-kriteria" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-lg p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Rekomendasi Operasi BNPB</div>
+            <p id="detail-rekomendasi" class="text-xs text-amber-950 mt-1 leading-relaxed">-</p>
+          </div>
+
+          <div class="pt-1 border-t border-slate-200 space-y-2">
+            <div class="flex gap-2">
+              <select id="pilih-armada" class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-medium focus:outline-none focus:border-orange-500">
+                <option value="Heli Water Bombing + Satgas Darat">Heli Water Bombing + Satgas Darat</option>
+                <option value="Tim Reaksi Cepat (TRC) &amp; Pemadaman Darat">Tim Reaksi Cepat (TRC) &amp; Pemadaman Darat</option>
+                <option value="Operasi Teknologi Modifikasi Cuaca (TMC)">Operasi Teknologi Modifikasi Cuaca (TMC)</option>
+              </select>
+              <button id="btn-disposisi" type="button" class="px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold transition whitespace-nowrap">
+                Kirim Disposisi
+              </button>
+            </div>
+
+            <div>
+              <div class="text-[11px] font-semibold text-slate-500 mb-1">Log Perintah Operasi:</div>
+              <ul id="log-disposisi" class="text-[11px] space-y-1 max-h-24 overflow-y-auto custom-scroll text-slate-600">
+                <li class="text-slate-400 italic">Belum ada disposisi dikirim pada sesi ini.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal-bobot" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-sm font-bold">Pengaturan Bobot Prioritas</h3>
+        <button id="btn-tutup-bobot" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <p class="text-slate-600">Sesuaikan bobot kriteria penilaian. Sistem otomatis menormalisasi total bobot ke 100%.</p>
+
+        <div>
+          <div class="flex justify-between font-semibold mb-1">
+            <span>Kerawanan &amp; Kedalaman Gambut</span>
+            <span id="val-gambut" class="font-mono">30%</span>
+          </div>
+          <input type="range" id="range-gambut" min="5" max="60" value="30" class="w-full accent-orange-600" />
+        </div>
+
+        <div>
+          <div class="flex justify-between font-semibold mb-1">
+            <span>Intensitas Radiasi Panas (FRP)</span>
+            <span id="val-frp" class="font-mono">25%</span>
+          </div>
+          <input type="range" id="range-frp" min="5" max="60" value="25" class="w-full accent-orange-600" />
+        </div>
+
+        <div>
+          <div class="flex justify-between font-semibold mb-1">
+            <span>Kedekatan dengan Permukiman</span>
+            <span id="val-jarak" class="font-mono">20%</span>
+          </div>
+          <input type="range" id="range-jarak" min="5" max="60" value="20" class="w-full accent-orange-600" />
+        </div>
+
+        <div>
+          <div class="flex justify-between font-semibold mb-1">
+            <span>Kecepatan Angin &amp; Kekeringan</span>
+            <span id="val-angin" class="font-mono">15%</span>
+          </div>
+          <input type="range" id="range-angin" min="5" max="60" value="15" class="w-full accent-orange-600" />
+        </div>
+
+        <div>
+          <div class="flex justify-between font-semibold mb-1">
+            <span>Tingkat Kepercayaan Deteksi</span>
+            <span id="val-conf" class="font-mono">10%</span>
+          </div>
+          <input type="range" id="range-conf" min="5" max="60" value="10" class="w-full accent-orange-600" />
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2 border-t border-slate-100">
+          <button id="btn-reset-bobot" type="button" class="px-3 py-1.5 rounded border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">Reset Default</button>
+          <button id="btn-terapkan-bobot" type="button" class="px-3.5 py-1.5 rounded bg-orange-600 text-white font-semibold hover:bg-orange-500">Terapkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
